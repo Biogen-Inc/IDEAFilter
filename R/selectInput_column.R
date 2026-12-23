@@ -27,9 +27,9 @@ columnSelectInput <- function(inputId, label, data, selected = "", ...,
       "label": "%s",
       "datatype": "%s"
     }'), 
-    col, 
-    attr(datar()[[col]], "label") %||% "", 
-    get_dataFilter_class(datar()[[col]]))
+    escape_json_string(col), 
+    escape_json_string(attr(datar()[[col]], "label") %||% ""), 
+    escape_json_string(get_dataFilter_class(datar()[[col]])))
   }, col = names(datar()))
   choices <- setNames(names(datar()), labels)
   choices <- choices[match(if (length(col_subsetr()) == 0 || isTRUE(col_subsetr() == "")) choices else col_subsetr(), choices)]

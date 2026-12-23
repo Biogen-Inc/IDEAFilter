@@ -38,7 +38,7 @@ proportionSelectInput <- function(inputId, label, vec, selected = "", ...,
     {
       "name": "%s"
     }'), 
-    v)
+    escape_json_string(v))
   }, vecr_unique)
   choices <- setNames(as.list(vecr_unique), labels)
   
