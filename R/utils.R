@@ -159,3 +159,29 @@ remove_shiny_inputs <- function(id, .input, ns = NS(NULL)) {
   )
 }
 
+# Escape a character vector for safe interpolation into JSON strings
+escape_json_string <- function(x) {
+  x <- enc2utf8(as.character(x))
+  x <- gsub("\\", "\\\\", x, fixed = TRUE)
+  x <- gsub("\"", "\\\"", x, fixed = TRUE)
+  x <- gsub("\b", "\\b", x, fixed = TRUE)
+  x <- gsub("\f", "\\f", x, fixed = TRUE)
+  x <- gsub("\n", "\\n", x, fixed = TRUE)
+  x <- gsub("\r", "\\r", x, fixed = TRUE)
+  x <- gsub("\t", "\\t", x, fixed = TRUE)
+  has_ctrl <- grepl("[\x01-\x1f]", x, useBytes = TRUE)
+  if (any(has_ctrl, na.rm = TRUE)) {
+    x[which(has_ctrl)] <- vapply(x[which(has_ctrl)], function(s) {
+      bytes <- charToRaw(s)
+      out <- unlist(lapply(bytes, function(b) {
+        if (b < as.raw(0x20)) charToRaw(sprintf("\\u%04x", as.integer(b)))
+        else b
+      }), use.names = FALSE)
+      res <- rawToChar(out)
+      Encoding(res) <- "UTF-8"
+      res
+    }, character(1), USE.NAMES = FALSE)
+  }
+  x
+}
+
